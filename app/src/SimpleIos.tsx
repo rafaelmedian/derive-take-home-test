@@ -13,10 +13,10 @@ import { Tick } from './Simple'
 import { TierTrack } from './TierTrack'
 import { progressTo, tierFor } from './tiering'
 
-const push = { type: 'spring', duration: 0.42, bounce: 0 } as const
+export const push = { type: 'spring', duration: 0.42, bounce: 0 } as const
 const pill = 'grid h-14 place-items-center whitespace-nowrap rounded-full text-[17px] font-medium transition-transform duration-150 active:scale-[0.97]'
-const primary = `ios-filled ${pill} flex-1 bg-primary text-on-primary`
-const secondary = `ios-tinted ${pill} bg-secondary px-7`
+export const primary = `ios-filled ${pill} flex-1 bg-primary text-on-primary`
+export const secondary = `ios-tinted ${pill} bg-secondary px-7`
 
 interface Props {
   account: Account | null
@@ -140,7 +140,7 @@ export function SimpleIos({ account, pid, onPid, dense }: Props) {
             key="estimate"
             account={account}
             covered={connecting}
-            onConnect={member ? undefined : () => setConnecting(true)}
+            action={member ? undefined : { label: 'Connect wallet', onClick: () => setConnecting(true) }}
             onBack={() => {
               setEstimating(false)
               requestAnimationFrame(() => estimate.current?.focus({ preventScroll: true }))
@@ -194,7 +194,7 @@ function Paths({ account, target, member }: { account: Account; target: Tier; me
 }
 
 /** Actions within reach of the thumb. Content fades out behind them. */
-function BottomBar({ children }: { children: ReactNode }) {
+export function BottomBar({ children }: { children: ReactNode }) {
   return (
     <div className="ios-actions pointer-events-none absolute inset-x-0 bottom-0 z-10 flex gap-2.5 bg-linear-to-t from-bg from-75% to-transparent px-4 pt-8 *:pointer-events-auto">
       {children}
@@ -204,7 +204,7 @@ function BottomBar({ children }: { children: ReactNode }) {
 
 /* ─────────── Estimate, pushed from the right ─────────── */
 
-function Estimate({ account, covered, onConnect, onBack }: { account: Account | null; covered: boolean; onConnect?: () => void; onBack: () => void }) {
+export function Estimate({ account, covered, action, onBack }: { account: Account | null; covered: boolean; action?: { label: string; onClick: () => void }; onBack: () => void }) {
   const e = useEstimate(account)
   const [sheet, setSheet] = useState<number | null>(null)
   const [scrolled, setScrolled] = useState(false)
@@ -212,6 +212,10 @@ function Estimate({ account, covered, onConnect, onBack }: { account: Account | 
   const drag = useDragControls()
   const rivals = RIVALS[e.product]
   useEffect(() => back.current?.focus({ preventScroll: true }), [])
+  // Staking from here (Version H) updates the amount too
+  const { setStake } = e
+  const staked = account?.stake ?? 0
+  useEffect(() => setStake(staked), [staked, setStake])
 
   return (
     <motion.div
@@ -298,10 +302,10 @@ function Estimate({ account, covered, onConnect, onBack }: { account: Account | 
             {rivals.length > 0 && ` Starting taker rates: ${rivals.map((r) => `${r.name} ${pct(r.taker)}`).join(', ')}. Checked December 25, 2026.`}
           </p>
         </main>
-        {onConnect && (
+        {action && (
           <BottomBar>
-            <button onClick={onConnect} className={primary}>
-              Connect wallet
+            <button onClick={action.onClick} className={primary}>
+              {action.label}
             </button>
           </BottomBar>
         )}

@@ -1,9 +1,8 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { TIERS } from './data'
 import { useAmountInput } from './estimate'
 import { compact, pct } from './format'
-import type { Asset, Flow, Funds } from './funds'
+import { stakeTargets, type Asset, type Flow, type Funds } from './funds'
 import { tierFor } from './tiering'
 import { Segmented } from './ui'
 
@@ -170,10 +169,7 @@ function Steps({ flow, funds, asset, onAsset, onStep, onClose, onStake, onDeposi
 
   // Shortcuts: amounts that reach a new tier when staking, round amounts for USDC
   const shortcuts = staking
-    ? [...new Set(TIERS.map((t) => t.stake))]
-        .map((target) => ({ n: target - account.stake, level: tierFor({ ...account, stake: target }).level }))
-        .filter((s) => s.n > 0 && s.level > from.level)
-        .map((s) => ({ n: s.n, label: `Tier ${s.level}` }))
+    ? stakeTargets(account).map((t) => ({ n: t.add, label: `Tier ${t.tier.level}` }))
     : (asset === 'USDC' ? [100, 1_000, 5_000] : [200_000, 500_000]).map((n) => ({ n, label: asset === 'USDC' ? `$${n.toLocaleString('en-US')}` : compact(n) }))
 
   return (

@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Compact } from './Compact'
 import { PERSONAS } from './data'
 import { FeesScreen, type Tab } from './FeesScreen'
+import { FlowsIos } from './FlowsIos'
 import { Ios } from './Ios'
 import { Playground } from './Playground'
 import { Simple } from './Simple'
@@ -16,6 +17,7 @@ const VERSIONS = [
   { id: 'e', label: 'E. One level, iOS', blurb: 'C with large controls and a bottom bar' },
   { id: 'f', label: 'F. Compact', blurb: 'Your tier and why, the next step, all rates' },
   { id: 'g', label: 'G. One level, iOS compact', blurb: 'E, smaller and with squarer corners' },
+  { id: 'h', label: 'H. iOS, full flows', blurb: 'G with staking, deposits and explanations' },
   { id: 'all', label: 'Compare all', blurb: 'Side by side' },
 ] as const
 type Version = (typeof VERSIONS)[number]['id']
@@ -57,9 +59,10 @@ export default function App() {
     d: <Ios pid={pid} onPid={setPid} initialTab={initialTab} initialSheet={initialSheet} initialPreview={initialPreview} />,
     e: <SimpleIos key={pid} account={persona.account} pid={pid} onPid={setPid} />,
     g: <SimpleIos key={pid} dense account={persona.account} pid={pid} onPid={setPid} />,
+    h: <FlowsIos key={pid} account={persona.account} pid={pid} onPid={setPid} />,
     f: <Compact key={pid} account={persona.account} pid={pid} />,
   }
-  const shown = version === 'all' ? (['a', 'b', 'c', 'd', 'e', 'f', 'g'] as const) : [version]
+  const shown = version === 'all' ? (['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const) : [version]
 
   return (
     <MotionConfig reducedMotion="user">
@@ -91,7 +94,7 @@ export default function App() {
             )}
           </aside>
           {shown.map((v) => (
-            <Phone key={v} bleed={v === 'd' || v === 'e' || v === 'g'} label={version === 'all' ? VERSIONS.find((x) => x.id === v)!.label : undefined}>
+            <Phone key={v} home={v === 'h'} bleed={v === 'd' || v === 'e' || v === 'g' || v === 'h'} label={version === 'all' ? VERSIONS.find((x) => x.id === v)!.label : undefined}>
               {screens[v]}
             </Phone>
           ))}
@@ -123,8 +126,8 @@ function Options<T extends string>(props: { title?: string; compact?: boolean; i
   )
 }
 
-/** `bleed` lets the screen run under the status bar. */
-function Phone({ label, bleed, children }: { label?: string; bleed?: boolean; children: ReactNode }) {
+/** `bleed` lets the screen run under the status bar. `home` draws the iPhone home indicator. */
+function Phone({ label, bleed, home, children }: { label?: string; bleed?: boolean; home?: boolean; children: ReactNode }) {
   return (
     <div className="h-full shrink-0 md:h-auto">
       {label && <p className="hidden pb-5 text-center text-[14px] font-medium md:block">{label}</p>}
@@ -134,6 +137,7 @@ function Phone({ label, bleed, children }: { label?: string; bleed?: boolean; ch
           <span className="absolute left-1/2 top-3 h-[30px] w-[118px] -translate-x-1/2 rounded-full bg-black" />
         </div>
         <div className={bleed ? 'h-full' : 'h-full md:h-[calc(100%-50px)]'}>{children}</div>
+        {home && <span className="pointer-events-none absolute bottom-2 left-1/2 z-50 hidden h-[5px] w-[139px] -translate-x-1/2 rounded-full bg-white/90 md:block" aria-hidden />}
       </div>
     </div>
   )

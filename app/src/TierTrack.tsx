@@ -9,8 +9,8 @@ const end = (p: number, inset: number) => `calc(${inset * 2}px + ${p} * (100% - 
 const settle = { type: 'spring', duration: 0.35, bounce: 0 } as const
 
 /** Drag the marker, tap a dot or use the arrow keys. It follows the finger, then settles on a tier. `large` is 64px tall with numbered stops, or 44px and squarer when `dense`.
- * Dense also keeps your own tier outlined, and the marker is only orange while it sits there. */
-export function TierTrack({ level, own, large, dense, onChange }: { level: number; own: number; large?: boolean; dense?: boolean; onChange: (level: number) => void }) {
+ * `slow` glides, for when you reach a tier rather than pick one. Dense also keeps your own tier outlined, and the marker is only orange while it sits there. */
+export function TierTrack({ level, own, large, dense, slow, onChange }: { level: number; own: number; large?: boolean; dense?: boolean; slow?: boolean; onChange: (level: number) => void }) {
   const inset = large && !dense ? 32 : 22
   const track = useRef<HTMLDivElement>(null)
   const dragging = useRef(false)
@@ -21,7 +21,9 @@ export function TierTrack({ level, own, large, dense, onChange }: { level: numbe
   const reached = useTransform(p, (v) => end(Math.min(v, (own - 1) / LAST), inset))
 
   useEffect(() => {
-    if (!dragging.current) animate(p, (level - 1) / LAST, settle)
+    if (!dragging.current) animate(p, (level - 1) / LAST, slow ? { type: 'spring', duration: 1, bounce: 0.15 } : settle)
+    // Only a new level starts a move
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, p])
 
   const read = (e: PointerEvent) => {

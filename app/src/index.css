@@ -341,3 +341,52 @@ input.ios-range::-moz-range-thumb {
 .ios-dense .ios-row > svg[role="img"] { width: 18px; height: 18px; }
 /* iPhones zoom in on fields with text under 16px */
 .ios-dense input[type="email"] { font-size: 16px; }
+
+/* Version H: actions clear the home indicator (34px) with room to spare, and wider margins at the sides */
+.ios-home { --bottom: max(calc(env(safe-area-inset-bottom) + 16px), 50px); }
+.ios-home :is(main, .ios-actions, .ios-nav > div) { padding-inline: 20px; }
+.ios-home .ios-page { padding-top: calc(var(--top) + 60px); padding-bottom: calc(var(--bottom) + 80px); }
+.ios-home .ios-actions > * { height: 50px; font-size: 16px; }
+.ios-home .ios-actions .px-7 { padding-inline: 18px; }
+
+/* Progress bars: light keeps moving through the filled part while there is still a way to go */
+.ios-meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.ios-meter > div {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #b3541a, var(--color-orange));
+}
+.ios-meter > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  transform: translateX(-100%);
+  animation: ios-flow 2.6s ease-in-out infinite;
+}
+.ios-meter > .is-done::after { animation-iteration-count: 1; }
+@keyframes ios-flow {
+  60%, 100% { transform: translateX(100%); }
+}
+/* Reaching a tier: warm light washes down from the top once */
+.ios-arrive {
+  background: radial-gradient(120% 420px at 50% 60px, rgb(250 136 64 / 0.42), transparent);
+  opacity: 0;
+  animation: ios-arrive 1.6s ease-out;
+}
+@keyframes ios-arrive {
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-meter > div::after,
+  .ios-arrive { animation: none; }
+}
