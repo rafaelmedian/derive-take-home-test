@@ -31,6 +31,7 @@ export function Segmented<T extends string>(props: { label: string; items: { id:
       {props.items.map((i) => (
         <button
           key={i.id}
+          type="button"
           aria-pressed={i.id === props.value}
           onClick={() => props.onChange(i.id)}
           className={`relative h-9 flex-1 rounded-[3px] text-[13px] font-medium before:absolute before:inset-x-0 before:-inset-y-1 ${

@@ -1,4 +1,4 @@
-import { PRODUCTS, TIERS, type Account, type Tier } from './data.ts'
+import { PRODUCTS, TIERS, type Account, type Product, type Tier } from './data.ts'
 
 export function meetsTrade(t: Tier, a: Pick<Account, 'volume' | 'share'>) {
   return a.volume >= t.volume || a.share >= t.share
@@ -43,3 +43,10 @@ export function feesPaid(a: Pick<Account, 'volumes' | 'verifiedMM'>, t: Tier) {
     return sum + (maker * effectiveRate(t.rates[id].maker, a.verifiedMM) + taker * t.rates[id].taker) / 100
   }, 0)
 }
+
+/** Cost in USD of taking `volume` of one product at a tier. */
+export const takerCost = (volume: number, product: Product, t: Tier) => (volume * t.rates[product].taker) / 100
+
+/** The next tier up that actually lowers this product's taker fee. Some tiers don't. */
+export const nextCheaper = (t: Tier, product: Product) =>
+  TIERS.find((x) => x.level > t.level && x.rates[product].taker < t.rates[product].taker)

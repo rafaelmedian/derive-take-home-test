@@ -77,7 +77,7 @@ const ROLES: Record<Role, { label: string; help: string }> = {
 }
 
 /** `from` strikes through the old rate wherever this tier changes it. */
-function FeeTable({ tier, verifiedMM, from, plain }: { tier: Tier; verifiedMM: boolean; from?: Tier; plain?: boolean }) {
+export function FeeTable({ tier, verifiedMM, from, plain }: { tier: Tier; verifiedMM: boolean; from?: Tier; plain?: boolean }) {
   const [help, setHelp] = useState<Role | null>(null)
   const roles: Role[] = ['maker', 'taker']
   return (
@@ -136,7 +136,7 @@ function FeeTable({ tier, verifiedMM, from, plain }: { tier: Tier; verifiedMM: b
 }
 
 /** Rebates (negative fees) read as money earned: green with a plus. */
-function Rate({ value }: { value: number }) {
+export function Rate({ value }: { value: number }) {
   return <span className={`tabular-nums ${value < 0 ? 'text-green' : ''}`}>{value < 0 ? `+${pct(value)}` : pct(value)}</span>
 }
 
@@ -376,7 +376,7 @@ function Requirements({ t }: { t: Tier }) {
   ))
 }
 
-function TierDrawer(props: { level: number | null; current: Tier | null; onChange: (l: number) => void; onClose: () => void }) {
+export function TierDrawer(props: { level: number | null; current: Tier | null; onChange: (l: number) => void; onClose: () => void }) {
   const { level, current, onChange, onClose } = props
   const t = level ? tierByLevel(level) : undefined
   const open = !!t

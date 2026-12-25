@@ -108,3 +108,236 @@ input[type="range"]:focus-visible {
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+/* Version D: iOS lookalikes. --frame-top is the desktop frame's status bar. */
+.ios {
+  --ios-radius: 24px;
+  --ios-pad: 16px;
+  --ios-row: 52px;
+  --top: max(env(safe-area-inset-top), var(--frame-top, 0px));
+  --bottom: max(env(safe-area-inset-bottom), var(--pad-bottom, 12px));
+}
+.ios-nav {
+  padding-top: var(--top);
+}
+.ios-page {
+  padding-top: calc(var(--top) + 52px);
+  padding-bottom: calc(var(--bottom) + 88px);
+}
+.ios-tabbar {
+  bottom: var(--bottom);
+}
+.ios-menu {
+  top: calc(var(--top) + 54px);
+}
+.ios-sheet {
+  bottom: 8px;
+  max-height: calc(100% - var(--top) - 16px);
+  border-radius: 40px;
+}
+.ios-raised .ios-group {
+  background: rgb(255 255 255 / 0.06);
+}
+/* Separators start at the text */
+.ios-group > .ios-row:not(:first-child)::before,
+.ios-group tbody th::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--ios-pad);
+  right: var(--ios-pad);
+  height: 1px;
+  background: var(--color-line);
+}
+input.ios-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 6px;
+}
+input.ios-range::-webkit-slider-thumb {
+  width: 38px;
+  height: 24px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.4);
+}
+input.ios-range::-moz-range-thumb {
+  width: 38px;
+  height: 24px;
+  border: 0;
+  border-radius: 12px;
+}
+
+/* Version E: actions pinned at the bottom, and a slider as tall as a finger */
+.ios-actions {
+  padding-bottom: var(--bottom);
+}
+.ios-fat {
+  position: relative;
+  height: 52px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--color-secondary);
+}
+.ios-fat span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(52px + var(--p) * (100% - 52px));
+  border-radius: inherit;
+  background: rgb(250 136 64 / 0.3);
+}
+.ios-fat:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 2px;
+}
+/* Thumb is 44px plus a 4px ring in the track's colour, so the input fills the whole track */
+.ios-fat input {
+  position: relative;
+  height: 52px;
+  outline: none;
+}
+.ios-fat input::-webkit-slider-runnable-track {
+  height: 52px;
+  background: none;
+}
+.ios-fat input::-webkit-slider-thumb {
+  width: 52px;
+  height: 52px;
+  margin-top: 0;
+  border: 4px solid transparent;
+  background: var(--color-fg) padding-box;
+}
+.ios-fat input::-moz-range-track,
+.ios-fat input::-moz-range-progress {
+  background: none;
+}
+.ios-fat input::-moz-range-thumb {
+  width: 52px;
+  height: 52px;
+  border: 4px solid transparent;
+  background: var(--color-fg) padding-box;
+}
+
+/* Light falls from above: raised parts catch it on their top edge, wells are shaded there */
+.ios-lit {
+  --ios-radius: 28px;
+  --ios-pad: 20px;
+  --ios-row: 60px;
+}
+.ios-glow {
+  background: radial-gradient(120% 300px at 50% -60px, rgb(250 136 64 / 0.16), transparent) var(--color-bg);
+}
+.ios-lit .ios-group {
+  background-image: linear-gradient(rgb(255 255 255 / 0.05), transparent 120px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+.ios-lit .ios-filled {
+  background-image: linear-gradient(#fff, #d2d2d2);
+  box-shadow: inset 0 1.5px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.15), 0 -6px 24px rgb(255 255 255 / 0.1), 0 6px 16px rgb(0 0 0 / 0.5);
+}
+.ios-lit .ios-seg {
+  background-image: linear-gradient(#fff, #d2d2d2);
+  box-shadow: inset 0 1.5px 0 #fff, 0 2px 8px rgb(0 0 0 / 0.4);
+}
+.ios-lit .ios-tinted {
+  background-image: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 6px 16px rgb(0 0 0 / 0.5);
+}
+.ios-lit :is(.ios-filled, .ios-tinted):active {
+  filter: brightness(0.9);
+}
+.ios-lit .ios-well {
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.ios-knob {
+  background-image: linear-gradient(rgb(255 255 255 / 0.32), transparent 70%);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.55), 0 3px 10px rgb(0 0 0 / 0.45);
+}
+/* Content dissolves under the bar instead of being cut by its edge */
+.ios-nav-fade::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -20px;
+  z-index: -1;
+  background: rgb(10 10 10 / 0.8);
+  backdrop-filter: blur(16px);
+  mask-image: linear-gradient(#000 70%, transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.ios-nav-fade.is-on::before {
+  opacity: 1;
+}
+
+/*
+ * Version G: E at a smaller scale. Remaps E's type sizes, control heights and corners in one place,
+ * so the shared iOS components and sheets follow. Unlayered, so it wins over the utilities.
+ */
+.ios-dense {
+  --ios-radius: 10px;
+  --ios-pad: 14px;
+  --ios-row: 40px;
+}
+.ios-dense .text-\[44px\] { font-size: 30px; line-height: 36px; }
+.ios-dense .text-\[34px\] { font-size: 22px; line-height: 28px; }
+.ios-dense .text-\[24px\] { font-size: 17px; line-height: 24px; }
+.ios-dense .text-\[22px\] { font-size: 16px; }
+.ios-dense .text-\[20px\] { font-size: 15px; }
+.ios-dense :is(.text-\[17px\], .text-\[16px\]) { font-size: 14px; line-height: 20px; }
+.ios-dense :is(.text-\[15px\], .text-\[14px\]) { font-size: 13px; line-height: 18px; }
+.ios-dense .text-\[13px\] { font-size: 12px; line-height: 16px; }
+
+.ios-dense .rounded-full { border-radius: 8px; }
+.ios-dense :is(.ios-seg, .ios-knob, .rounded-\[18px\]) { border-radius: 6px; }
+.ios-dense .ios-menu { border-radius: 12px; }
+/* Edge to edge: small corners would be cut off by the screen's own */
+.ios-dense .ios-sheet {
+  inset-inline: 0;
+  bottom: 0;
+  padding-bottom: var(--bottom);
+  border-width: 1px 0 0;
+  border-radius: 14px 14px 0 0;
+}
+
+/* Buttons stay 44px tall. Smaller controls keep a 44px tap area through ::before. */
+.ios-dense :is(.h-14, .h-\[50px\]) { height: 44px; }
+.ios-dense .h-12 { height: 36px; }
+.ios-dense .h-\[58px\] { height: 44px; }
+.ios-dense .h-\[48px\] { height: 40px; }
+.ios-dense .h-\[52px\] { height: 44px; }
+.ios-dense .ios-nav button {
+  position: relative;
+  height: 34px;
+  min-width: 34px;
+}
+.ios-dense .ios-nav button.size-11 { width: 34px; }
+.ios-dense .ios-nav button::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+
+.ios-dense .mb-7 { margin-bottom: 14px; }
+.ios-dense .pb-2\.5 { padding-bottom: 6px; }
+.ios-dense .pt-5 { padding-top: 12px; }
+.ios-dense .pb-5 { padding-bottom: 12px; }
+.ios-dense .pb-4 { padding-bottom: 10px; }
+.ios-dense .ios-hero { padding: 4px 0 14px; }
+.ios-dense p.-mt-3 { margin-top: -4px; }
+.ios-dense .ios-page {
+  padding-top: calc(var(--top) + 48px);
+  padding-bottom: calc(var(--bottom) + 64px);
+}
+.ios-dense .ios-menu { top: calc(var(--top) + 46px); }
+
+.ios-dense .ios-fat { height: 40px; border-radius: 10px; }
+.ios-dense .ios-fat span { width: calc(40px + var(--p) * (100% - 40px)); }
+.ios-dense .ios-fat input { height: 40px; }
+.ios-dense .ios-fat input::-webkit-slider-runnable-track { height: 40px; }
+.ios-dense .ios-fat input::-webkit-slider-thumb { width: 40px; height: 40px; border-radius: 10px; }
+.ios-dense .ios-fat input::-moz-range-thumb { width: 40px; height: 40px; border-radius: 10px; }
+.ios-dense thead th { padding-bottom: 6px; }
+.ios-dense .ios-row > svg[role="img"] { width: 18px; height: 18px; }
+/* iPhones zoom in on fields with text under 16px */
+.ios-dense input[type="email"] { font-size: 16px; }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { PERSONAS, PRODUCTS, TIERS } from './data.ts'
-import { effectiveRate, feesPaid, tierFor } from './tiering.ts'
+import { effectiveRate, feesPaid, nextCheaper, takerCost, tierFor } from './tiering.ts'
 
 const level = (volume: number, share: number, stake: number) => tierFor({ volume, share, stake }).level
 
@@ -43,4 +43,11 @@ test('fees paid only subtract rebates for verified market makers', () => {
   const a = account('whale')
   assert.equal(Math.round(feesPaid(a, TIERS[4])), 15_750)
   assert.equal(Math.round(feesPaid({ ...a, verifiedMM: false }, TIERS[4])), 54_750)
+})
+
+test('the next cheaper tier skips tiers that do not lower the fee', () => {
+  assert.equal(takerCost(100_000, 'perps', TIERS[0]), 30)
+  assert.equal(nextCheaper(TIERS[0], 'options')?.level, 2)
+  assert.equal(nextCheaper(TIERS[0], 'perps')?.level, 3) // Tier 2 perps taker is still 0.03%
+  assert.equal(nextCheaper(TIERS[3], 'spot'), undefined) // Tier 5 spot taker is still 0.05%
 })

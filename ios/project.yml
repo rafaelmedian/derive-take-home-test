@@ -1,0 +1,65 @@
+name: DeriveFees
+options:
+  bundleIdPrefix: xyz.derive.prototype
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  DeriveFees:
+    type: application
+    platform: iOS
+    sources:
+      - path: DeriveFees
+        excludes: ["Fonts/OFL.txt"]
+    info:
+      path: DeriveFees/Info.plist
+      properties:
+        CFBundleDisplayName: Derive Fees
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UIAppFonts: [Geist-Regular.ttf, Geist-Medium.ttf]
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.derive.prototype.fees
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  DeriveFeesTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [DeriveFeesTests]
+    dependencies:
+      - target: DeriveFees
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.derive.prototype.fees.tests
+        GENERATE_INFOPLIST_FILE: YES
+  DeriveFeesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DeriveFeesUITests]
+    dependencies:
+      - target: DeriveFees
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.derive.prototype.fees.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: DeriveFees
+schemes:
+  DeriveFees:
+    build:
+      targets:
+        DeriveFees: all
+        DeriveFeesTests: [test]
+        DeriveFeesUITests: [test]
+    test:
+      targets: [DeriveFeesTests, DeriveFeesUITests]
