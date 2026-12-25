@@ -102,7 +102,7 @@ export function Playground({ account: initial = null, member: joined, onJoined, 
           </Card>
 
           <p className="text-[12px] leading-[18px] text-muted">
-            Counts every trade as a taker order, one that fills right away. Derive also adds {ORDER_FEE[product]} per order
+            Counts every trade as a taker order, one that fills right away. Derive also adds {money(ORDER_FEE[product])} per order
             {product === 'options' && ', and caps the rest at 12.5% of the premium'}.
             {rivals.length > 0 &&
               ` Starting taker rates: ${rivals.map((r) => `${r.name} ${pct(r.taker)}`).join(', ')}. Checked December 25, 2026.`}

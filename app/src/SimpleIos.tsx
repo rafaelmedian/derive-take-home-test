@@ -5,6 +5,7 @@ import { fromVolume, STAKE, toVolume, useAmountInput, useEstimate, VOLUME } from
 import { compact, money, pct, usd } from './format'
 import { useFunds } from './funds'
 import { AccountMenu, ConnectSheet, FeeRows, TierSheet } from './Ios'
+import { primary, push, secondary } from './ios-styles'
 import { glass, Group, Row, SegmentedControl } from './ios-ui'
 import { DRV_PRICE, levelStatus, NEW_ACCOUNT, requirementNote, requirements, targetFor } from './level'
 import { Compare } from './Playground'
@@ -12,11 +13,6 @@ import { ORDER_FEE, RIVALS } from './rivals'
 import { Tick } from './Simple'
 import { TierTrack } from './TierTrack'
 import { progressTo, tierFor } from './tiering'
-
-export const push = { type: 'spring', duration: 0.42, bounce: 0 } as const
-const pill = 'grid h-14 place-items-center whitespace-nowrap rounded-full text-[17px] font-medium transition-transform duration-150 active:scale-[0.97]'
-export const primary = `ios-filled ${pill} flex-1 bg-primary text-on-primary`
-export const secondary = `ios-tinted ${pill} bg-secondary px-7`
 
 interface Props {
   account: Account | null
@@ -297,7 +293,7 @@ export function Estimate({ account, covered, action, onBack }: { account: Accoun
           </Group>
 
           <p className="-mt-3 text-pretty px-[var(--ios-pad)] text-[13px] leading-[18px] text-muted">
-            Counts every trade as a taker order, one that fills right away. Derive also adds {ORDER_FEE[e.product]} per order
+            Counts every trade as a taker order, one that fills right away. Derive also adds {money(ORDER_FEE[e.product])} per order
             {e.product === 'options' && ', and caps the rest at 12.5% of the premium'}.
             {rivals.length > 0 && ` Starting taker rates: ${rivals.map((r) => `${r.name} ${pct(r.taker)}`).join(', ')}. Checked December 25, 2026.`}
           </p>

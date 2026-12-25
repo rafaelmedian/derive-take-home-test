@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { PERSONAS, PRODUCTS, TIERS, type Account, type Product, type Tier } from './data'
 import { Rate, type Tab } from './FeesScreen'
 import { compact, money, pct, usd } from './format'
@@ -360,9 +360,10 @@ export function ConnectSheet({
   open,
   intro = 'See your tier and what your last 28 days of trading cost.',
   note = 'Prototype: nothing you enter is sent. Connecting loads an example account.',
+  icons,
   onClose,
   onConnected,
-}: { open: boolean; intro?: string; note?: string; onClose: () => void; onConnected: () => void }) {
+}: { open: boolean; intro?: string; note?: string; icons?: Record<string, ReactNode>; onClose: () => void; onConnected: () => void }) {
   const [pending, setPending] = useState<string | null>(null)
   const done = useRef(onConnected)
   useEffect(() => {
@@ -402,7 +403,7 @@ export function ConnectSheet({
       <p className="py-4 text-center text-[13px] text-muted">or connect a wallet</p>
       <div className="space-y-3">
         {['Coinbase Wallet', 'WalletConnect'].map((w) => (
-          <button key={w} className={tinted} disabled={!!pending} onClick={() => setPending(w)}>{pending === w ? 'Connecting…' : w}</button>
+          <button key={w} className={tinted} disabled={!!pending} onClick={() => setPending(w)}>{icons?.[w]}{pending === w ? 'Connecting…' : w}</button>
         ))}
       </div>
       <p className="pt-4 text-center text-[13px] leading-[18px] text-muted">{note}</p>

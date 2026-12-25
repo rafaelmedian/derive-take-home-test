@@ -348,6 +348,23 @@ input.ios-range::-moz-range-thumb {
 .ios-home .ios-page { padding-top: calc(var(--top) + 60px); padding-bottom: calc(var(--bottom) + 80px); }
 .ios-home .ios-actions > * { height: 50px; font-size: 16px; }
 .ios-home .ios-actions .px-7 { padding-inline: 18px; }
+/* Rates are what people came for, so they are the largest figures in the card */
+.ios-home .ios-rates tbody tr { height: 56px; }
+.ios-home .ios-rates tbody td { font-size: 16px; line-height: 20px; }
+.ios-home .ios-nav .ios-account { width: 36px; height: 36px; border-radius: 50%; }
+/* Sheets share the page's side margins, and close with a small round button like iOS */
+.ios-home .ios-sheet > .px-4 { padding-inline: 20px; }
+.ios-home .ios-sheet [aria-label="Close"] {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.ios-home .ios-sheet [aria-label="Close"]::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+.ios-home .ios-sheet [aria-label="Close"] svg { width: 14px; height: 14px; }
 
 /* Progress bars: light keeps moving through the filled part while there is still a way to go */
 .ios-meter {
