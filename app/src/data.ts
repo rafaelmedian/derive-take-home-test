@@ -1,6 +1,6 @@
 export type Product = 'options' | 'perps' | 'spot'
 export type Role = 'maker' | 'taker'
-export type Rates = Record<Product, Record<Role, number>> // percent of notional
+export type Rates = Record<Product, Record<Role, number>>
 
 export interface Tier {
   /** Ascending: 1 = where everyone starts, 5 = top of the ladder */
@@ -10,7 +10,7 @@ export interface Tier {
   stake: number // stDRV
   /** Top tier only: (volume OR share) AND stake */
   requiresBoth: boolean
-  rates: Rates
+  rates: Rates // percent of notional; negative = rebate
 }
 
 // Source: app.derive.xyz/fees (RFQ columns intentionally omitted)
@@ -88,8 +88,8 @@ export interface Account {
   share: number
   stake: number
   verifiedMM: boolean
-  /** Days since first stake (stretch idea: tenure) */
-  ownerDays?: number
+  /** 28D USD volume per product and role. Adds up to `volume`. */
+  volumes: Rates
 }
 
 export interface Persona {
@@ -99,35 +99,55 @@ export interface Persona {
   account: Account | null
 }
 
+// Example accounts. Volume splits are invented; the real app would use trade history.
 export const PERSONAS: Persona[] = [
+  { id: 'guest', label: 'Not joined yet', blurb: 'No wallet connected', account: null },
   {
     id: 'newcomer',
     label: 'Newcomer',
-    blurb: '$9.8K volume · no stake. The account from the live page.',
-    account: { volume: 9_854.15, share: 0.0001, stake: 0, verifiedMM: false },
+    blurb: '$9.9K volume, nothing staked',
+    account: {
+      volume: 9_854.15,
+      share: 0.0001,
+      stake: 0,
+      verifiedMM: false,
+      volumes: { options: { maker: 2_000, taker: 4_000 }, perps: { maker: 1_000, taker: 2_854.15 }, spot: { maker: 0, taker: 0 } },
+    },
   },
   {
     id: 'trader',
     label: 'Active trader',
-    blurb: '$120M volume · no stake. Climbing by trading.',
-    account: { volume: 120e6, share: 1.9, stake: 0, verifiedMM: false },
+    blurb: '$120M volume, nothing staked',
+    account: {
+      volume: 120e6,
+      share: 1.9,
+      stake: 0,
+      verifiedMM: false,
+      volumes: { options: { maker: 20e6, taker: 20e6 }, perps: { maker: 40e6, taker: 35e6 }, spot: { maker: 2e6, taker: 3e6 } },
+    },
   },
   {
     id: 'owner',
-    label: 'Owner',
-    blurb: '$2M volume · 620K stDRV. Climbing by owning.',
-    account: { volume: 2e6, share: 0.03, stake: 620_000, verifiedMM: false, ownerDays: 214 },
+    label: 'Staker',
+    blurb: '$2M volume, 620K staked',
+    account: {
+      volume: 2e6,
+      share: 0.03,
+      stake: 620_000,
+      verifiedMM: false,
+      volumes: { options: { maker: 300e3, taker: 400e3 }, perps: { maker: 400e3, taker: 700e3 }, spot: { maker: 100e3, taker: 100e3 } },
+    },
   },
   {
     id: 'whale',
-    label: 'Market maker',
-    blurb: '$840M volume · 1.25M stDRV · verified MM. Top of the ladder.',
-    account: { volume: 840e6, share: 9.1, stake: 1_250_000, verifiedMM: true, ownerDays: 486 },
-  },
-  {
-    id: 'guest',
-    label: 'Not connected',
-    blurb: 'No wallet. Learn the ladder first.',
-    account: null,
+    label: 'Verified market maker',
+    blurb: '$840M volume, 1.25M staked',
+    account: {
+      volume: 840e6,
+      share: 9.1,
+      stake: 1_250_000,
+      verifiedMM: true,
+      volumes: { options: { maker: 150e6, taker: 90e6 }, perps: { maker: 300e6, taker: 270e6 }, spot: { maker: 15e6, taker: 15e6 } },
+    },
   },
 ]

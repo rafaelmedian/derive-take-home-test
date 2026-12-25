@@ -1,4 +1,4 @@
-import { TIERS, type Account, type Product, type Tier } from './data.ts'
+import { PRODUCTS, TIERS, type Account, type Tier } from './data.ts'
 
 export function meetsTrade(t: Tier, a: Pick<Account, 'volume' | 'share'>) {
   return a.volume >= t.volume || a.share >= t.share
@@ -36,11 +36,10 @@ export function effectiveRate(rate: number, verifiedMM: boolean) {
   return rate < 0 && !verifiedMM ? 0 : rate
 }
 
-/**
- * Illustrative 28-day fee estimate: notional × rate, assuming a 50/50
- * maker/taker mix. Directional only.
- */
-export function estFees(volume: number, t: Tier, p: Product, verifiedMM: boolean, makerMix = 0.5) {
-  const r = t.rates[p]
-  return (volume * (makerMix * effectiveRate(r.maker, verifiedMM) + (1 - makerMix) * r.taker)) / 100
+/** What an account's last 28 days of trading would have cost at a given tier, in USD. */
+export function feesPaid(a: Pick<Account, 'volumes' | 'verifiedMM'>, t: Tier) {
+  return PRODUCTS.reduce((sum, { id }) => {
+    const { maker, taker } = a.volumes[id]
+    return sum + (maker * effectiveRate(t.rates[id].maker, a.verifiedMM) + taker * t.rates[id].taker) / 100
+  }, 0)
 }

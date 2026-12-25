@@ -1,7 +1,7 @@
 # Derive: Fee Tiers, mobile redesign plan
 
 > **As built (90-minute scope).** Prototype: `app/` (`npm run dev`, `npm test`). Reasoning: https://www.figma.com/design/Ldp2GcSZTutsoR8c15lgcC
-> Differences from the plan below: tiers are numbered from the bottom up (Tier 1 = base, Tier 5 = top, the reverse of the table in section 2); the simulator sits in the page, not a sheet; loading and error states, basis points and a deck were cut.
+> Current version: opens on starting fees for someone who has not joined; with an account it shows their tier and a slider that reprices their last 28 days. Three tabs (Fees, Tiers, Stake) and a tier drawer, built from the patterns in Derive's live mobile app. The strata, owner seal, simulator, FAQ and slogans described below were removed. Tiers are numbered from the bottom up (the reverse of the table in section 2).
 
 ## 1. The brief, restated
 

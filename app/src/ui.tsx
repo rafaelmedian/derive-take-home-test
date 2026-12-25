@@ -1,92 +1,137 @@
-import { motion } from 'motion/react'
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
-export const calm = [0.22, 1, 0.36, 1] as const
+/* Components follow the patterns in Derive's live mobile app (Trade, Stake). */
 
-/** Frameless full-length render for screenshots / Figma: skip scroll-triggered reveals */
-export const STATIC = new URLSearchParams(location.search).has('capture')
-
-export function Eyebrow({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function Card({ title, aside, children }: { title?: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <p className={`text-[11px] font-medium uppercase tracking-[0.08em] text-dim ${className}`}>
+    <section className="mb-3 overflow-hidden rounded border border-line bg-card">
+      {title && (
+        <div className="flex min-h-10 items-center justify-between border-b border-line px-3">
+          <h2 className="text-[14px] font-medium">{title}</h2>
+          {aside}
+        </div>
+      )}
       {children}
-    </p>
+    </section>
   )
 }
 
-export function SectionHead({ title, sub }: { title: string; sub?: ReactNode }) {
+export function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="px-5 pb-3">
-      <h2 className="text-[19px] font-medium tracking-[-0.01em]">{title}</h2>
-      {sub && <p className="mt-1 text-[13px] leading-[1.45] text-muted text-pretty">{sub}</p>}
-    </div>
+    <>
+      <span className="block text-[12px] leading-4 text-muted">{label}</span>
+      <span className="mt-1 block text-[16px] leading-6 tabular-nums">{children}</span>
+    </>
   )
 }
 
-/** Five stacked layers, thicker toward the top. The current layer is orange. */
-export function StrataMini({ level, className = '' }: { level: number; className?: string }) {
-  const layers = [5, 4, 3, 2, 1]
+export function Segmented<T extends string>(props: { label: string; items: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className={`flex w-14 shrink-0 flex-col gap-[5px] ${className}`} aria-hidden>
-      {layers.map((l, i) => (
-        <motion.div
-          key={l}
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.7, ease: calm, delay: 0.1 + (4 - i) * 0.07 }}
-          className="origin-left rounded-[1px] transition-colors duration-500"
-          style={{
-            height: 2 + l * 1.1,
-            background:
-              l === level ? 'var(--color-orange)' : l < level ? 'rgb(255 255 255 / 0.55)' : 'rgb(255 255 255 / 0.1)',
-          }}
-        />
+    <div role="group" aria-label={props.label} className="mb-3 flex rounded bg-secondary p-0.5">
+      {props.items.map((i) => (
+        <button
+          key={i.id}
+          aria-pressed={i.id === props.value}
+          onClick={() => props.onChange(i.id)}
+          className={`relative h-9 flex-1 rounded-[3px] text-[13px] font-medium before:absolute before:inset-x-0 before:-inset-y-1 ${
+            i.id === props.value ? 'bg-primary text-on-primary' : 'text-muted'
+          }`}
+        >
+          {i.label}
+        </button>
       ))}
     </div>
   )
 }
 
-export function Bar({ value, done }: { value: number; done?: boolean }) {
+export function TabBar<T extends string>({ items, value, onChange }: { items: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="relative h-[3px] overflow-hidden rounded-full bg-white/[0.08]">
-      <motion.div
-        className="absolute inset-y-0 left-0 rounded-full"
-        style={{ background: done ? 'var(--color-green)' : 'var(--color-fg)', minWidth: value > 0 ? 3 : 0 }}
-        initial={STATIC ? false : { width: 0 }}
-        animate={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }}
-        transition={{ duration: 0.9, ease: calm, delay: 0.2 }}
+    <nav aria-label="Fees" className="tabbar relative z-20 flex shrink-0 divide-x divide-line border-t border-line bg-card">
+      {items.map((i) => {
+        const active = i.id === value
+        return (
+          <button
+            key={i.id}
+            onClick={() => onChange(i.id)}
+            aria-current={active ? 'page' : undefined}
+            className={`relative h-11 flex-1 text-[13px] font-medium ${active ? 'text-fg' : 'text-muted'}`}
+          >
+            {active && <span className="absolute inset-x-0 -top-px h-0.5 bg-fg" />}
+            {i.label}
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
+const icon = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+
+/** Derive's app bar. The menu and settings icons are context only in this prototype. */
+export function TopBar({ connected, onConnect }: { connected: boolean; onConnect: () => void }) {
+  return (
+    <header className="flex h-11 shrink-0 items-center justify-between border-b border-line bg-card px-3">
+      <svg {...icon} aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M9 3v18" />
+      </svg>
+      <div className="flex items-center gap-3">
+        {connected ? (
+          <span className="flex h-7 items-center rounded bg-secondary px-3 text-[12px] font-medium">0x3537...C07b</span>
+        ) : (
+          <button onClick={onConnect} className="relative h-7 w-40 rounded bg-primary text-[12px] font-medium text-on-primary before:absolute before:inset-x-0 before:-inset-y-2">
+            Connect
+          </button>
+        )}
+        <svg {...icon} aria-hidden>
+          <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+          <circle cx="16" cy="7" r="2" />
+          <circle cx="8" cy="17" r="2" />
+        </svg>
+      </div>
+    </header>
+  )
+}
+
+/** Stepped slider from the account's own tier up to the top one. */
+export function TierSlider({ min, max, value, onChange }: { min: number; max: number; value: number; onChange: (v: number) => void }) {
+  const steps = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+  return (
+    <div className="px-3 pb-3">
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={1}
+        value={value}
+        onChange={(e) => onChange(+e.target.value)}
+        aria-label="Preview a tier"
+        aria-valuetext={value === min ? `Tier ${value}, your tier` : `Tier ${value}`}
+        style={{ ['--fill' as string]: `${((value - min) / (max - min)) * 100}%` }}
       />
+      <div className="flex justify-between px-2.5 text-[12px] leading-4" aria-hidden>
+        {steps.map((s) => (
+          <span key={s} className="flex w-0 justify-center whitespace-nowrap">
+            <span className={s === value ? 'text-fg' : 'text-muted'}>{s === min ? 'You' : s}</span>
+          </span>
+        ))}
+      </div>
     </div>
   )
 }
 
-/** Circular seal with text on a path. Quiet, embossed, permanent-feeling. */
-export function OwnerSeal({ size = 64, active = true }: { size?: number; active?: boolean }) {
-  const id = useId()
-  const text = 'DERIVE · OWNER · BUILT TO LAST · '
+export function Chevron() {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden className="shrink-0">
-      <defs>
-        <path id={`${id}-circle`} d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
-        <linearGradient id={`${id}-grad`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={active ? '#ffb27a' : '#555'} />
-          <stop offset="0.5" stopColor={active ? '#fa8840' : '#3a3a3a'} />
-          <stop offset="1" stopColor={active ? '#9a4a14' : '#2a2a2a'} />
-        </linearGradient>
-      </defs>
-      <circle cx="50" cy="50" r="48" fill="none" stroke={`url(#${id}-grad)`} strokeWidth="1" />
-      <circle cx="50" cy="50" r="28" fill="none" stroke={`url(#${id}-grad)`} strokeWidth="1" />
-      <text fontSize="8.4" letterSpacing="1.6" fill={`url(#${id}-grad)`} fontFamily="Geist Mono, monospace">
-        <textPath href={`#${id}-circle`}>{text}</textPath>
-      </text>
-      {/* stacked strata glyph in the centre */}
-      {[0, 1, 2].map((i) => (
-        <rect key={i} x={38 + i * 2} y={42 + i * 6} width={24 - i * 4} height={3 - i * 0.6} rx="0.6" fill={`url(#${id}-grad)`} />
-      ))}
+    <svg {...icon} width={14} height={14} className="shrink-0 text-muted" aria-hidden>
+      <path d="m9 18 6-6-6-6" />
     </svg>
   )
 }
 
-export function DeriveMark() {
-  return <img src="/derive-logo.png" alt="" width={22} height={22} />
+export function Check() {
+  return (
+    <svg {...icon} className="shrink-0 text-orange" role="img" aria-label="Met">
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  )
 }

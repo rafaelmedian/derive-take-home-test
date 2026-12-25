@@ -15,9 +15,10 @@ export function usd(n: number, digits = 1) {
   return `$${compact(n, digits)}`
 }
 
+/** Exact dollars: cents only below $100. */
 export function money(n: number) {
-  if (n >= 1000) return `$${compact(n, 1)}`
-  return `$${n.toFixed(2)}`
+  const d = Math.abs(n) < 100 && !Number.isInteger(n) ? 2 : 0
+  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: d, maximumFractionDigits: d })
 }
 
 function trim(s: string) {
