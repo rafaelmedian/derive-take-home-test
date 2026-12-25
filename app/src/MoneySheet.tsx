@@ -129,7 +129,7 @@ export function StakeSteps({ funds, onClose }: { funds: Funds; onClose: () => vo
           </Group>
         )}
 
-        <AmountField id="stake-amount" asset="DRV" label={targets.length ? 'Or your own amount' : 'Amount'} have={have} input={input} over={over} onMax={() => setAmount(have)} />
+        <AmountField id="stake-amount" asset="DRV" label={targets.length ? 'Or an amount' : 'Amount'} have={have} input={input} over={over} onMax={() => setAmount(have)} />
 
         <Group>
           <Row>
