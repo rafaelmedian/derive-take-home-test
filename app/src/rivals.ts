@@ -30,4 +30,4 @@ export const RIVALS: Record<Product, Rival[]> = {
 }
 
 /** Flat fee Derive adds to each taker order, in USD. Source: docs.derive.xyz/integrators/trading/trading-fees */
-export const ORDER_FEE: Record<Product, string> = { options: '$0.10', perps: '$0.01', spot: '$0.01' }
+export const ORDER_FEE: Record<Product, number> = { options: 0.10, perps: 0.01, spot: 0.01 }

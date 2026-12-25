@@ -1,16 +1,19 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Avatar, profile } from './Avatar'
+import { Avatar } from './Avatar'
 import { PERSONAS, PRODUCTS, TIERS, type Account, type Product, type Role, type Tier } from './data'
 import { Rate } from './FeesScreen'
 import { compact, money, pct } from './format'
 import { stakeTargets, useFunds, type Funds } from './funds'
 import { ConnectSheet } from './Ios'
+import { primary, push, secondary } from './ios-styles'
 import { filled, Group, Row, SegmentedControl, Sheet, tinted } from './ios-ui'
 import { DRV_PRICE, levelStatus, targetFor } from './level'
 import { DepositSteps, StakeSteps } from './MoneySheet'
+import { profile } from './profiles'
 import { Progress } from './Progress'
-import { BottomBar, Estimate, primary, push, secondary } from './SimpleIos'
+import { ORDER_FEE } from './rivals'
+import { BottomBar, Estimate } from './SimpleIos'
 import { TierTrack } from './TierTrack'
 import { effectiveRate, tierFor } from './tiering'
 
@@ -203,15 +206,15 @@ const total = ({ account, cash }: Funds) => cash.USDC + (cash.DRV + account.stak
 const PRODUCT_HELP: Record<Product, { what: string; fee: string }> = {
   options: {
     what: 'The right to buy or sell a coin at a set price, up to a set date. You pay for it up front, and as a buyer that is the most you can lose.',
-    fee: 'The fee is a share of the coin value you trade, and never more than 12.5% of the option price, plus $0.10 per taker order.',
+    fee: 'The fee is a share of the underlying value, capped at 12.5% of the option price. This example is below the cap.',
   },
   perps: {
     what: 'A contract that follows a coin’s price, with no end date. You can trade it going up or down without owning the coin. Leverage makes gains and losses larger.',
-    fee: 'The fee is a share of the full position, not just what you put in, plus $0.01 per taker order.',
+    fee: 'The fee is a share of the full position, not just what you put in.',
   },
   spot: {
     what: 'Buying or selling the coin itself. Once the trade fills, it is yours.',
-    fee: 'The fee is a share of the amount you trade, plus $0.01 per taker order.',
+    fee: 'The fee is a share of the amount you trade.',
   },
 }
 const ROLES: Record<Role, { label: string; what: string }> = {
@@ -273,17 +276,22 @@ function Explain({ tier, verifiedMM, onClose }: { tier: Tier; verifiedMM: boolea
   const [product, setProduct] = useState<Product>('options')
   const cost = (r: Role) => {
     const rate = effectiveRate(tier.rates[product][r], verifiedMM)
-    return rate < 0 ? `earns ${money((EXAMPLE * -rate) / 100)}` : money((EXAMPLE * rate) / 100)
+    const fee = (EXAMPLE * rate) / 100 + (r === 'taker' ? ORDER_FEE[product] : 0)
+    return fee < 0 ? `earns ${money(-fee)}` : money(fee)
   }
   return (
     <div className="ios-raised">
       <SegmentedControl large label="Product" items={PRODUCTS} value={product} onChange={setProduct} />
       {/* Same height for every product, so the sheet does not jump */}
-      <div className="min-h-[172px] px-[var(--ios-pad)] pb-4 pt-4 text-[15px]" style={{ fontSize: 15, lineHeight: '22px' }} aria-live="polite">
-        <p>{PRODUCT_HELP[product].what}</p>
-        <p className="mt-2.5 text-muted">{PRODUCT_HELP[product].fee}</p>
+      <div className="grid min-h-[172px] px-[var(--ios-pad)] pb-4 pt-4 text-[15px]" style={{ fontSize: 15, lineHeight: '22px' }} aria-live="polite">
+        {PRODUCTS.map(({ id }) => (
+          <div key={id} className="col-start-1 row-start-1" style={{ visibility: id === product ? 'visible' : 'hidden' }}>
+            <p>{PRODUCT_HELP[id].what}</p>
+            <p className="mt-2.5 text-muted">{PRODUCT_HELP[id].fee} Takers also pay {money(ORDER_FEE[id])} per order.</p>
+          </div>
+        ))}
       </div>
-      <Group title={`A ${money(EXAMPLE)} trade at Tier ${tier.level}`}>
+      <Group title={`One ${money(EXAMPLE)} order at Tier ${tier.level}`}>
         {(['maker', 'taker'] as const).map((r) => (
           <Row key={r}>
             <span className="flex-1">
